@@ -992,7 +992,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
         <div class="rt-code-hint">عندك كود من الكارت؟ اكتبه هنا.</div>
         <div class="rt-code-msg" id="rtCodeMsg"></div>
       </div>
-      <div class="rt-nocode" id="rtNoCode">معندكش كود؟ <button type="button" id="rtNoCodeBtn">اكشف الكارت واكسب خصم من ٨٪ لـ١٥٪</button></div>
+      <div class="rt-nocode" id="rtNoCode">معندكش كود؟ <button type="button" id="rtNoCodeBtn">اكشف الكارت واكسب خصم من <span class="rt-num">8%</span> لـ <span class="rt-num">15%</span></button></div>
 
       <div class="rt-field">
         <label for="rtName">الاسم</label>
@@ -1048,7 +1048,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
           <div class="rt-face">
             <div class="rt-won">
               <div class="won-sm">مبروك</div>
-              <div class="won-big" id="rtPct">خصم ١٠٪</div>
+              <div class="won-big" id="rtPct">خصم <span class="rt-num">10%</span></div>
               <div class="won-code" id="rtCode">ELR-0000</div>
               <div class="won-valid" id="rtValid">صالح ٧ أيام · مرة واحدة</div>
             </div>
@@ -2810,6 +2810,8 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
 .rt-code-msg.ok{ font-size:12.5px; }
 .rt-nocode{ line-height:1.95; white-space:normal; }
 .rt-nocode button{ display:inline; white-space:normal; line-height:1.95; }
+.rt-num{ direction:ltr; unicode-bidi:isolate; display:inline-block; }
+.rt-adm td b{ direction:ltr; unicode-bidi:isolate; }
 
 </style>
 <script id="rentjs">
@@ -2853,6 +2855,8 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
 
   function el(id){ return document.getElementById(id); }
   function money(n){ return Math.round(n).toLocaleString('en-US'); }
+  function N(s){ return '<span class="rt-num">' + s + '</span>'; }
+  function PCT(p){ return N(p + '%'); }
   function pad(n){ return n < 10 ? '0' + n : '' + n; }
   function fmtDate(ms){ var d = new Date(ms); return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + '-' + d.getFullYear(); }
 
@@ -2972,12 +2976,12 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
   }
   function paintTotals(){
     var t = totals();
-    el('rtNightPrice').textContent = money(cur.price) + ' ج';
+    el('rtNightPrice').innerHTML = N(money(cur.price)) + ' ج';
     el('rtNightsTxt').textContent = t.n ? t.n + ' ليالي' : '—';
-    el('rtBase').textContent = t.base ? money(t.base) + ' ج' : '—';
+    el('rtBase').innerHTML = t.base ? N(money(t.base)) + ' ج' : '—';
     el('rtDiscRow').hidden = !applied;
-    if (applied) el('rtDisc').textContent = applied.pct + '٪ (−' + money(t.disc) + ' ج)';
-    el('rtTotal').textContent = t.total ? money(t.total) + ' ج' : '—';
+    if (applied) el('rtDisc').innerHTML = PCT(applied.pct) + ' = ' + N('−' + money(t.disc)) + ' ج';
+    el('rtTotal').innerHTML = t.total ? N(money(t.total)) + ' ج' : '—';
     el('rtNights').value = t.n ? t.n + ' ليالٍ' : '';
   }
 
@@ -2999,7 +3003,7 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
     applied = null;
     el('rtBookTitle').textContent = cur.name;
     el('rtSumName').textContent = cur.village + ' · ' + cur.persons + ' أفراد · ' + cur.rooms + ' غرف · ' + cur.area + ' متر';
-    el('rtSumPrice').textContent = money(cur.price) + ' جنيه / الليلة · أقرب ميعاد ' + cur.next;
+    el('rtSumPrice').innerHTML = N(money(cur.price)) + ' جنيه / الليلة · أقرب ميعاد ' + cur.next;
     form.hidden = false; okBox.hidden = true;
     if (el('rtModeRow')) el('rtModeRow').style.display = '';
     el('rtCodeMsg').textContent = ''; el('rtCodeMsg').className = 'rt-code-msg';
@@ -3036,7 +3040,7 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
       applied = { code: v, pct: c.pct, reason: c.reason };
       var t = totals();
       msg.className = 'rt-code-msg ok';
-      msg.textContent = 'تم تطبيق الكود: خصم ' + c.pct + '٪ = ' + money(t.disc) + ' ج';
+      msg.innerHTML = 'تم تطبيق الكود: خصم ' + PCT(c.pct) + ' يوفّر ' + N(money(t.disc)) + ' ج';
     }
     paintTotals();
   }
@@ -3082,17 +3086,17 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
       var lines = [
         '<div><span>الشاليه</span><b>' + cur.name + ' — ' + cur.village + '</b></div>',
         '<div><span>أقرب ميعاد</span><b>' + cur.next + '</b></div>',
-        '<div><span>التواريخ</span><b>' + dmy(req.from) + ' ← ' + dmy(req.to) + ' (' + t.n + ' ليالي)</b></div>',
+        '<div><span>التواريخ</span><b>' + N(dmy(req.from) + ' → ' + dmy(req.to)) + ' (' + t.n + ' ليالي)</b></div>',
         '<div><span>الأفراد</span><b>' + req.guests + '</b></div>',
-        '<div><span>الكود</span><b>' + (applied ? applied.code + ' · ' + applied.pct + '٪ · ' + applied.reason : 'بدون كود') + '</b></div>',
-        '<div><span>الإجمالي</span><b>' + money(t.base) + ' ج</b></div>'
+        '<div><span>الكود</span><b>' + (applied ? applied.code + ' · ' + PCT(applied.pct) + ' · ' + applied.reason : 'بدون كود') + '</b></div>',
+        '<div><span>الإجمالي</span><b>' + N(money(t.base)) + ' ج</b></div>'
       ];
       if (mode === 'photos') {
         lines = lines.filter(function(l){ return l.indexOf('الإجمالي') === -1; });
         lines.push('<div><span>الأسعار</span><b>تتأكد مع الصور</b></div>');
       } else {
-        if (applied) lines.push('<div><span>الخصم</span><b>' + applied.pct + '٪ = −' + money(t.disc) + ' ج</b></div>');
-        lines.push('<div class="grand"><span>الإجمالي النهائي</span><b>' + money(t.total) + ' ج</b></div>');
+        if (applied) lines.push('<div><span>الخصم</span><b>' + PCT(applied.pct) + ' = ' + N('−' + money(t.disc)) + ' ج</b></div>');
+        lines.push('<div class="grand"><span>الإجمالي النهائي</span><b>' + N(money(t.total)) + ' ج</b></div>');
       }
       el('rtOkBody').innerHTML = lines.join('');
       el('rtOkScratch').hidden = !(CFG.discountCardOn && !applied);
@@ -3181,7 +3185,7 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
     var pct = randomPct();
     currentCode = issueCode(pct, CFG.activeReason, CFG.validityDays, CFG.maxUses, 'card');
     el('rtCode').textContent = currentCode;
-    el('rtPct').textContent = 'خصم ' + pct + '٪';
+    el('rtPct').innerHTML = 'خصم ' + PCT(pct);
     el('rtReason').textContent = CFG.activeReason;
     el('rtValid').textContent = 'صالح ' + CFG.validityDays + ' أيام · مرة واحدة';
     openOv(scrOv);
@@ -3250,8 +3254,8 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
     var list = Object.keys(store.codes).map(function(k){
       var c = store.codes[k], st = codeStatus(c);
       var label = st === 'ok' ? 'شغال' : st === 'used' ? 'مستخدم' : st === 'expired' ? 'منتهي' : 'متوقف';
-      return '<tr><td><b>' + k + '</b></td><td>' + c.pct + '٪</td><td>' + (c.reason || '—') + '</td>' +
-             '<td>' + fmtDate(c.exp) + '</td><td>' + (c.used||0) + '/' + c.maxUses + '</td>' +
+      return '<tr><td><b>' + k + '</b></td><td>' + PCT(c.pct) + '</td><td>' + (c.reason || '—') + '</td>' +
+             '<td>' + N(fmtDate(c.exp)) + '</td><td>' + (c.used||0) + '/' + c.maxUses + '</td>' +
              '<td><span class="rt-st ' + st + '">' + label + '</span></td>' +
              '<td><button class="rt-mini" data-stop="' + k + '">' + (c.stopped ? 'تشغيل' : 'إيقاف') + '</button></td></tr>';
     }).join('');
@@ -3282,7 +3286,7 @@ new MutationObserver(function(){ }).observe(document.body,{attributes:false});
   }
   var copyAll = el('rtCopyAll');
   if (copyAll) copyAll.addEventListener('click', function(){
-    var txt = Object.keys(store.codes).map(function(k){ return k + ' — ' + store.codes[k].pct + '٪'; }).join('\n');
+    var txt = Object.keys(store.codes).map(function(k){ return k + ' — ' + store.codes[k].pct + '%'; }).join('\n');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
     copyAll.textContent = 'اتنسخ ✓';
     setTimeout(function(){ copyAll.textContent = 'انسخ كل الأكواد'; }, 1800);
